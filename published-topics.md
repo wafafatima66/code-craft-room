@@ -23,6 +23,7 @@ Auto-maintained by the website-blog-publisher skill. Edit the Site profile if an
 ## Posts
 | Date | Slug | Title | Primary keyword | Pillar |
 |------|------|-------|----------------|--------|
+| 2026-12-18 | restaurant-gift-cards-sell-more | How to Sell More Restaurant Gift Cards Online | restaurant gift cards | Marketing automation (email/SMS/win-back) |
 | 2026-11-19 | restaurant-no-show-automated-reminders | How to Reduce Restaurant No-Shows With Automated Reminders | restaurant no-show automated reminders | Reservation & booking automation |
 | 2026-11-17 | restaurant-google-reviews-automation | How to Get More Google Reviews for Your Restaurant | restaurant Google reviews automation | Review & reputation management |
 | 2026-06-18 | restaurant-compete-chains-ai | Chain Restaurants Have AI. Here's How to Keep Up. | competing with chain restaurants AI | AI chatbot & customer service |
