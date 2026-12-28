@@ -1,3 +1,10 @@
+import type { Metadata } from "next"
+import { SITE_URL } from "@/lib/seo"
+
+export const metadata: Metadata = {
+  alternates: { canonical: `${SITE_URL}/about` },
+}
+
 export default function About() {
   return (
     <div className="min-h-screen bg-charcoal">

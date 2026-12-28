@@ -1,4 +1,11 @@
+import type { Metadata } from "next"
+import { SITE_URL } from "@/lib/seo"
+
 // Navbar and Footer are provided globally via layout
+
+export const metadata: Metadata = {
+  alternates: { canonical: `${SITE_URL}/privacy` },
+}
 
 export default function Privacy() {
   return (

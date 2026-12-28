@@ -1,6 +1,7 @@
 import Link from "next/link"
 import type { Metadata } from "next"
 import blogData from "@/data/blog-posts.json"
+import { OG_IMAGE } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: "Blog — Code Craft Space",
@@ -13,9 +14,11 @@ export const metadata: Metadata = {
       "Restaurant automation insights: chatbots, review management, reservations, and AI tools for independent restaurant owners.",
     url: "https://www.codecraftspace.com/blog",
     siteName: "Code Craft Space",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE],
     title: "Blog — Code Craft Space",
     description:
       "Restaurant automation insights: chatbots, review management, reservations, and AI tools for independent restaurant owners.",

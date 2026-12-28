@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import BlogShareBar from "@/components/BlogShareBar"
 import blogData from "@/data/blog-posts.json"
+import { OG_IMAGE } from "@/lib/seo"
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -27,13 +28,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: post.description,
       url: `${baseUrl}/blog/${slug}`,
       siteName: "Code Craft Space",
-      images: [{ url: `${baseUrl}/next.svg`, width: 1200, height: 630, alt: post.title }],
+      images: [OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.description,
-      images: [`${baseUrl}/next.svg`],
+      images: [OG_IMAGE],
     },
     alternates: { canonical: `${baseUrl}/blog/${slug}` },
     robots: { index: true, follow: true },

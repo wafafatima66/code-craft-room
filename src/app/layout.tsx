@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next"
 import Script from 'next/script'
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { OG_IMAGE, SITE_URL } from "@/lib/seo";
 
 import "./globals.css";
 
@@ -33,6 +34,8 @@ export const metadata: Metadata = {
   title: "Code Craft Space — Restaurant Automation Agency",
   description:
     "AI chatbot, review automation, and reservation tools built specifically for restaurants. 24/7 automation that runs while you focus on the food.",
+  openGraph: { type: "website", siteName: "Code Craft Space", images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE] },
 };
 
 export default function RootLayout({

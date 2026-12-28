@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { OG_IMAGE } from "@/lib/seo";
 
 const painPoints = [
     "Copying data between spreadsheets by hand every week or month",
@@ -123,6 +124,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: "https://www.codecraftspace.com/automation-dashboard",
     },
+    openGraph: { type: "website", siteName: "Code Craft Space", images: [OG_IMAGE] },
 };
 
 export default function AutomationDashboardPage() {
