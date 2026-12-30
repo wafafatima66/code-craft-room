@@ -1,6 +1,6 @@
 import Link from "next/link"
 import type { Metadata } from "next"
-import blogData from "@/data/blog-posts.json"
+import { getPosts } from "@/lib/blog"
 import { OG_IMAGE } from "@/lib/seo"
 
 export const metadata: Metadata = {
@@ -33,8 +33,8 @@ const badgeColor = (category: string): string => {
   return "bg-ink/5 text-ink/60 border-ink/15"
 }
 
-export default function BlogIndexPage() {
-  const posts = blogData.posts
+export default async function BlogIndexPage() {
+  const posts = await getPosts()
 
   return (
     <div className="min-h-screen bg-rcream">

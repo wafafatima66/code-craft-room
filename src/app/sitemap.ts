@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next"
-import blogData from "@/data/blog-posts.json"
+import { getPosts } from "@/lib/blog"
 
 const baseUrl = "https://www.codecraftspace.com"
 
@@ -13,9 +13,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/terms`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
     { url: `${baseUrl}/blog`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
   ]
-  const postRoutes: MetadataRoute.Sitemap = blogData.posts.map((post) => ({
+  const postRoutes: MetadataRoute.Sitemap = (await getPosts()).map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: post.date,
+    lastModified: post.updated,
     changeFrequency: "monthly",
     priority: 0.7,
   }))

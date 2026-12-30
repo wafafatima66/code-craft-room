@@ -2,20 +2,16 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import BlogShareBar from "@/components/BlogShareBar"
-import blogData from "@/data/blog-posts.json"
+import { getPost, getPosts } from "@/lib/blog"
 import { OG_IMAGE } from "@/lib/seo"
 
 interface PageProps {
   params: Promise<{ slug: string }>
 }
 
-function getPost(slug: string) {
-  return blogData.posts.find((p) => p.slug === slug) ?? null
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  const post = getPost(slug)
+  const post = await getPost(slug)
   if (!post) return {}
   const baseUrl = "https://www.codecraftspace.com"
 
@@ -42,18 +38,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export async function generateStaticParams() {
-  return blogData.posts.map((p) => ({ slug: p.slug }))
+  return (await getPosts()).map((p) => ({ slug: p.slug }))
 }
 
 export default async function BlogPost({ params }: PageProps) {
   const { slug } = await params
-  const post = getPost(slug)
+  const post = await getPost(slug)
   if (!post) notFound()
 
   const baseUrl = "https://www.codecraftspace.com"
   const shareUrl = `${baseUrl}/blog/${slug}`
 
-  const relatedPosts = blogData.posts
+  const relatedPosts = (await getPosts())
     .filter((p) => p.slug !== slug)
     .slice(0, 3)
 
@@ -66,18 +62,18 @@ export default async function BlogPost({ params }: PageProps) {
         headline: post.title,
         description: post.description,
         datePublished: post.date,
-        dateModified: post.date,
+        dateModified: post.updated,
         author: { "@type": "Person", name: "Fatima Amir" },
         publisher: { "@type": "Organization", name: "Code Craft Space", url: "https://codecraftspace.com" },
         mainEntityOfPage: `${baseUrl}/blog/${slug}`,
         url: `${baseUrl}/blog/${slug}`,
-        ...((post as Record<string, unknown>).keywords ? { keywords: (post as Record<string, unknown>).keywords } : {}),
+        ...(post.keywords.length ? { keywords: post.keywords } : {}),
         inLanguage: "en-US",
       },
-      ...((post as Record<string, unknown>).faq
+      ...(post.faq.length
         ? [{
             "@type": "FAQPage",
-            mainEntity: ((post as Record<string, unknown>).faq as Array<{ q: string; a: string }>).map((item) => ({
+            mainEntity: post.faq.map((item) => ({
               "@type": "Question",
               name: item.q,
               acceptedAnswer: { "@type": "Answer", text: item.a },

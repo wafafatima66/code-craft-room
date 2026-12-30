@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { Resend } from 'resend';
 
 type ContactPayload = {
   name?: string;
@@ -10,22 +9,6 @@ type ContactPayload = {
   message?: string;
   timeline?: string;
 };
-
-const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const resend = RESEND_API_KEY ? new Resend(RESEND_API_KEY) : null;
-const GOOGLE_APPS_SCRIPT_URL = process.env.GOOGLE_APPS_SCRIPT_URL;
-
-function getGoogleAppsScriptUrl(value?: string) {
-  const trimmed = value?.trim();
-
-  if (!trimmed) return null;
-
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-    return trimmed;
-  }
-
-  return `https://script.google.com/macros/s/${trimmed}/exec`;
-}
 
 function sanitizePhone(value?: string) {
   return (value || '')
@@ -76,140 +59,22 @@ export async function POST(req: Request) {
       );
     }
 
-    const appsScriptUrl = getGoogleAppsScriptUrl(GOOGLE_APPS_SCRIPT_URL);
-    let emailSent = false;
-    let sheetSaved = false;
-    const errors: string[] = [];
+    const res = await fetch(`${process.env.BLOG_API_URL || "https://sidebusiness-ai-agent.fatimaamir.com"}/api/v1/code-craft-space/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Api-Key': process.env.SITE_API_KEY ?? '' },
+      body: JSON.stringify({ name, email, phone: sanitizedPhone, company, package: selectedPackage, timeline, message }),
+      cache: 'no-store',
+    });
 
-    if (appsScriptUrl) {
-      try {
-        const sheetsResponse = await fetch(appsScriptUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'text/plain;charset=utf-8',
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            phone: sanitizedPhone,
-            company,
-            package: selectedPackage,
-            message,
-            timeline,
-            source: 'codecraftspace-contact-form',
-          }),
-          cache: 'no-store',
-        });
-
-        const sheetsText = await sheetsResponse.text();
-
-        if (!sheetsResponse.ok) {
-          throw new Error('Failed to save lead to Google Sheets.');
-        }
-
-        let sheetsResult: { success?: boolean; error?: string } | null = null;
-
-        try {
-          sheetsResult = JSON.parse(sheetsText) as { success?: boolean; error?: string };
-        } catch {
-          sheetsResult = null;
-        }
-
-        if (sheetsResult && sheetsResult.success === false) {
-          throw new Error(sheetsResult.error || 'Failed to save lead to Google Sheets.');
-        }
-
-        sheetSaved = true;
-      } catch (error) {
-        console.error('Google Sheets save failed:', error);
-        errors.push(
-          error instanceof Error ? `Google Sheets: ${error.message}` : 'Google Sheets: save failed.'
-        );
-      }
-    } else {
-      errors.push('Google Sheets: not configured.');
+    if (!res.ok) {
+      console.error('Contact API failed:', res.status);
+      return NextResponse.json(
+        { success: false, error: "Your message couldn't be sent. Please try again." },
+        { status: 502 }
+      );
     }
 
-    if (resend) {
-      try {
-        await resend.emails.send({
-          from: 'Code Craft Space <onboarding@resend.dev>',
-          to: 'fatima.amir.dev@gmail.com',
-          subject: `New client from code craft space about ${selectedPackage || company || 'inquiry'}`,
-          text: `
-Name: ${name}
-Email: ${email}
-Phone: ${sanitizedPhone || 'N/A'}
-Company: ${company || 'N/A'}
-Package: ${selectedPackage || 'N/A'}
-Timeline: ${timeline || 'N/A'}
-
-Message:
-${message}
-          `,
-        });
-        emailSent = true;
-      } catch (error) {
-        console.error('Resend email failed:', error);
-        errors.push(
-          error instanceof Error ? `Email: ${error.message}` : 'Email: send failed.'
-        );
-      }
-    } else {
-      errors.push('Email: not configured.');
-    }
-
-    try {
-      const audienceId = process.env.RESEND_AUDIENCE_ID;
-      if (resend && audienceId && email) {
-        const [firstName, ...rest] = (name || '').trim().split(/\s+/);
-        const lastName = rest.length ? rest.join(' ') : undefined;
-        await resend.contacts.create({
-          email,
-          firstName: firstName || undefined,
-          lastName,
-          unsubscribed: false,
-          audienceId,
-        });
-      }
-    } catch (contactErr) {
-      console.warn('Resend contact save failed:', contactErr);
-    }
-
-    if (emailSent && sheetSaved) {
-      return NextResponse.json({
-        success: true,
-        partial: false,
-        emailSent,
-        sheetSaved,
-        message: 'Email sent and lead saved to Google Sheets.',
-      });
-    }
-
-    if (emailSent || sheetSaved) {
-      return NextResponse.json({
-        success: true,
-        partial: true,
-        emailSent,
-        sheetSaved,
-        errors,
-        message: emailSent
-          ? 'Email was sent, but Google Sheets save failed.'
-          : 'Lead was saved to Google Sheets, but the email alert failed.',
-      });
-    }
-
-    return NextResponse.json(
-      {
-        success: false,
-        partial: false,
-        emailSent,
-        sheetSaved,
-        errors,
-        message: 'Both email sending and Google Sheets saving failed.',
-      },
-      { status: 502 }
-    );
+    return NextResponse.json({ success: true });
   } catch (err) {
     console.error(err);
     return NextResponse.json(
